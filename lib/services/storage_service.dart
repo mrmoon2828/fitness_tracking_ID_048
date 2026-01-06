@@ -1,5 +1,4 @@
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/workout.dart';
 import '../models/todo.dart';
 import '../models/mood.dart';
@@ -7,73 +6,132 @@ import '../models/water.dart';
 import '../models/step.dart';
 
 class StorageService {
-  final SharedPreferences prefs;
+  final SupabaseClient _client = Supabase.instance.client;
 
-  StorageService(this.prefs);
+  StorageService();
+
+  String? get _uid => _client.auth.currentUser?.id;
 
   // Workouts
   Future<List<Workout>> getWorkouts(DateTime date) async {
-    final key = 'workouts_${date.toIso8601String().split('T')[0]}';
-    final workoutsJson = prefs.getStringList(key) ?? [];
-    return workoutsJson
-        .map((json) => Workout.fromJson(jsonDecode(json)))
-        .toList();
+    final dateStr = date.toIso8601String().split('T')[0];
+    final res = await _client
+        .from('workouts')
+        .select()
+        .eq('user_id', _uid)
+        .eq('date', dateStr)
+        .order('created_at', ascending: false)
+        .execute();
+    if (res.data == null) return [];
+    final data = res.data as List<dynamic>;
+    return data.map((m) => Workout.fromJson(Map<String, dynamic>.from(m))).toList();
   }
 
   Future<void> saveWorkouts(DateTime date, List<Workout> workouts) async {
-    final key = 'workouts_${date.toIso8601String().split('T')[0]}';
-    final workoutsJson = workouts.map((w) => jsonEncode(w.toJson())).toList();
-    await prefs.setStringList(key, workoutsJson);
+    final dateStr = date.toIso8601String().split('T')[0];
+    // Upsert each workout with user_id and date
+    for (final w in workouts) {
+      final row = w.toJson();
+      row['user_id'] = _uid;
+      row['date'] = dateStr;
+      await _client.from('workouts').upsert(row).execute();
+    }
   }
 
   // Todos
   Future<List<Todo>> getTodos(DateTime date) async {
-    final key = 'todos_${date.toIso8601String().split('T')[0]}';
-    final todosJson = prefs.getStringList(key) ?? [];
-    return todosJson.map((json) => Todo.fromJson(jsonDecode(json))).toList();
+    final dateStr = date.toIso8601String().split('T')[0];
+    final res = await _client
+        .from('todos')
+        .select()
+        .eq('user_id', _uid)
+        .eq('date', dateStr)
+        .order('created_at', ascending: false)
+        .execute();
+    if (res.data == null) return [];
+    final data = res.data as List<dynamic>;
+    return data.map((m) => Todo.fromJson(Map<String, dynamic>.from(m))).toList();
   }
 
   Future<void> saveTodos(DateTime date, List<Todo> todos) async {
-    final key = 'todos_${date.toIso8601String().split('T')[0]}';
-    final todosJson = todos.map((t) => jsonEncode(t.toJson())).toList();
-    await prefs.setStringList(key, todosJson);
+    final dateStr = date.toIso8601String().split('T')[0];
+    for (final t in todos) {
+      final row = t.toJson();
+      row['user_id'] = _uid;
+      row['date'] = dateStr;
+      await _client.from('todos').upsert(row).execute();
+    }
   }
 
   // Mood
   Future<Mood?> getMood(DateTime date) async {
-    final key = 'mood_${date.toIso8601String().split('T')[0]}';
-    final moodJson = prefs.getString(key);
-    return moodJson != null ? Mood.fromJson(jsonDecode(moodJson)) : null;
+    final dateStr = date.toIso8601String().split('T')[0];
+    final res = await _client
+        .from('moods')
+        .select()
+        .eq('user_id', _uid)
+        .eq('date', dateStr)
+        .limit(1)
+        .execute();
+    if (res.data == null) return null;
+    final data = res.data as List<dynamic>;
+    if (data.isEmpty) return null;
+    return Mood.fromJson(Map<String, dynamic>.from(data.first));
   }
 
   Future<void> saveMood(Mood mood) async {
-    final key = 'mood_${mood.date.toIso8601String().split('T')[0]}';
-    await prefs.setString(key, jsonEncode(mood.toJson()));
+    final dateStr = mood.date.toIso8601String().split('T')[0];
+    final row = mood.toJson();
+    row['user_id'] = _uid;
+    row['date'] = dateStr;
+    await _client.from('moods').upsert(row).execute();
   }
 
   // Water
   Future<WaterIntake?> getWaterIntake(DateTime date) async {
-    final key = 'water_${date.toIso8601String().split('T')[0]}';
-    final waterJson = prefs.getString(key);
-    return waterJson != null
-        ? WaterIntake.fromJson(jsonDecode(waterJson))
-        : null;
+    final dateStr = date.toIso8601String().split('T')[0];
+    final res = await _client
+        .from('water')
+        .select()
+        .eq('user_id', _uid)
+        .eq('date', dateStr)
+        .limit(1)
+        .execute();
+    if (res.data == null) return null;
+    final data = res.data as List<dynamic>;
+    if (data.isEmpty) return null;
+    return WaterIntake.fromJson(Map<String, dynamic>.from(data.first));
   }
 
   Future<void> saveWaterIntake(WaterIntake water) async {
-    final key = 'water_${water.date.toIso8601String().split('T')[0]}';
-    await prefs.setString(key, jsonEncode(water.toJson()));
+    final dateStr = water.date.toIso8601String().split('T')[0];
+    final row = water.toJson();
+    row['user_id'] = _uid;
+    row['date'] = dateStr;
+    await _client.from('water').upsert(row).execute();
   }
 
   // Steps
   Future<StepData?> getStepData(DateTime date) async {
-    final key = 'steps_${date.toIso8601String().split('T')[0]}';
-    final stepsJson = prefs.getString(key);
-    return stepsJson != null ? StepData.fromJson(jsonDecode(stepsJson)) : null;
+    final dateStr = date.toIso8601String().split('T')[0];
+    final res = await _client
+        .from('steps')
+        .select()
+        .eq('user_id', _uid)
+        .eq('date', dateStr)
+        .limit(1)
+        .execute();
+    if (res.data == null) return null;
+    final data = res.data as List<dynamic>;
+    if (data.isEmpty) return null;
+    return StepData.fromJson(Map<String, dynamic>.from(data.first));
   }
 
   Future<void> saveStepData(StepData steps) async {
-    final key = 'steps_${steps.date.toIso8601String().split('T')[0]}';
-    await prefs.setString(key, jsonEncode(steps.toJson()));
+    final dateStr = steps.date.toIso8601String().split('T')[0];
+    final row = steps.toJson();
+    row['user_id'] = _uid;
+    row['date'] = dateStr;
+    await _client.from('steps').upsert(row).execute();
   }
 }

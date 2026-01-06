@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../services/storage_service.dart';
 import '../models/mood.dart';
 
@@ -30,8 +29,7 @@ class _MoodScreenState extends State<MoodScreen> {
   }
 
   Future<void> _initService() async {
-    final prefs = await SharedPreferences.getInstance();
-    _storageService = StorageService(prefs);
+    _storageService = StorageService();
     await _loadMood();
   }
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../services/auth_service.dart';
 import '../services/storage_service.dart';
 import '../models/workout.dart';
@@ -35,9 +34,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _initServices() async {
-    final prefs = await SharedPreferences.getInstance();
-    _authService = AuthService(prefs);
-    _storageService = StorageService(prefs);
+    _authService = AuthService();
+    _storageService = StorageService();
   }
 
   Future<void> _loadData() async {

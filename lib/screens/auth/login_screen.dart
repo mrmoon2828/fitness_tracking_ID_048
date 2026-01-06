@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../../services/auth_service.dart';
 import 'register_screen.dart';
 
@@ -22,8 +21,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _initAuthService() async {
-    final prefs = await SharedPreferences.getInstance();
-    _authService = AuthService(prefs);
+    _authService = AuthService();
   }
 
   Future<void> _login() async {
@@ -56,7 +54,8 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             TextField(
               controller: _usernameController,
-              decoration: const InputDecoration(labelText: 'Username'),
+              decoration: const InputDecoration(labelText: 'Email'),
+              keyboardType: TextInputType.emailAddress,
             ),
             TextField(
               controller: _passwordController,

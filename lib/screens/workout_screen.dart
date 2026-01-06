@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+ 
 import 'package:uuid/uuid.dart';
 import '../services/storage_service.dart';
 import '../models/workout.dart';
@@ -27,8 +27,7 @@ class _WorkoutScreenState extends State<WorkoutScreen> {
   }
 
   Future<void> _initService() async {
-    final prefs = await SharedPreferences.getInstance();
-    _storageService = StorageService(prefs);
+    _storageService = StorageService();
     await _loadWorkouts();
   }
 

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../services/storage_service.dart';
 import '../models/step.dart';
 
@@ -25,8 +24,7 @@ class _StepScreenState extends State<StepScreen> {
   }
 
   Future<void> _initService() async {
-    final prefs = await SharedPreferences.getInstance();
-    _storageService = StorageService(prefs);
+    _storageService = StorageService();
     await _loadStepData();
   }
 

@@ -1,57 +1,36 @@
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
-import '../models/user.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class AuthService {
-  final SharedPreferences prefs;
-  static const String _usersKey = 'users';
-  static const String _currentUserKey = 'currentUser';
+  final SupabaseClient _client = Supabase.instance.client;
 
-  AuthService(this.prefs);
+  AuthService();
 
-  Future<bool> register(String username, String password) async {
-    final users = await _getUsers();
-    if (users.any((u) => u.username == username)) {
-      return false; // User already exists
-    }
-    users.add(User(username: username, password: password));
-    await _saveUsers(users);
-    return true;
+  Future<bool> register(String email, String password) async {
+    final res = await _client.auth.signUp(email: email, password: password);
+    return res.user != null;
   }
 
-  Future<bool> login(String username, String password) async {
-    final users = await _getUsers();
-    final user = users.firstWhere(
-      (u) => u.username == username && u.password == password,
-      orElse: () => User(username: '', password: ''),
+  Future<bool> login(String email, String password) async {
+    final res = await _client.auth.signInWithPassword(
+      email: email,
+      password: password,
     );
-    if (user.username.isNotEmpty) {
-      await prefs.setString(_currentUserKey, username);
-      return true;
-    }
-    return false;
+    return res.user != null;
   }
 
   Future<void> logout() async {
-    await prefs.remove(_currentUserKey);
+    await _client.auth.signOut();
   }
 
-  Future<bool> isLoggedIn() async {
-    final currentUser = prefs.getString(_currentUserKey);
-    return currentUser != null;
+  bool isLoggedIn() {
+    return _client.auth.currentUser != null;
   }
 
-  Future<String?> getCurrentUser() async {
-    return prefs.getString(_currentUserKey);
+  String? getCurrentUserId() {
+    return _client.auth.currentUser?.id;
   }
 
-  Future<List<User>> _getUsers() async {
-    final usersJson = prefs.getStringList(_usersKey) ?? [];
-    return usersJson.map((json) => User.fromJson(jsonDecode(json))).toList();
-  }
-
-  Future<void> _saveUsers(List<User> users) async {
-    final usersJson = users.map((u) => jsonEncode(u.toJson())).toList();
-    await prefs.setStringList(_usersKey, usersJson);
+  String? getCurrentUserEmail() {
+    return _client.auth.currentUser?.email;
   }
 }
