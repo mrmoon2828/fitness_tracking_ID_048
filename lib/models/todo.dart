@@ -14,14 +14,14 @@ class Todo {
   Map<String, dynamic> toJson() => {
     'id': id,
     'task': task,
-    'isCompleted': isCompleted,
-    'date': date.toIso8601String(),
+    'is_completed': isCompleted,  // Use snake_case for database column
+    'date': date.toIso8601String().split('T')[0],  // YYYY-MM-DD format
   };
 
   factory Todo.fromJson(Map<String, dynamic> json) => Todo(
     id: json['id'],
     task: json['task'],
-    isCompleted: json['isCompleted'] ?? false,
+    isCompleted: json['is_completed'] ?? false,  // Use snake_case for database column
     date: DateTime.parse(json['date']),
   );
 }

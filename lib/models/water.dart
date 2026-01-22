@@ -8,7 +8,7 @@ class WaterIntake {
   Map<String, dynamic> toJson() => {
     'glasses': glasses,
     'goal': goal,
-    'date': date.toIso8601String(),
+    'date': date.toIso8601String().split('T')[0],  // YYYY-MM-DD format
   };
 
   factory WaterIntake.fromJson(Map<String, dynamic> json) => WaterIntake(

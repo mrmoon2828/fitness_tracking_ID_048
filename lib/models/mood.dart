@@ -6,7 +6,7 @@ class Mood {
 
   Map<String, dynamic> toJson() => {
     'mood': mood,
-    'date': date.toIso8601String(),
+    'date': date.toIso8601String().split('T')[0],  // YYYY-MM-DD format
   };
 
   factory Mood.fromJson(Map<String, dynamic> json) =>
